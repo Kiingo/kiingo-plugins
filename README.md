@@ -9,6 +9,8 @@ A collection of specialized plugins for AI-powered business operations.
 Complete toolkit for peer advisory group facilitators including Vistage Chairs, EO moderators, YPO forum officers, and peer advisory group leaders.
 
 **Features:**
+- **Vistage Chair Chief of Staff**: Bootstrap and maintain a Chair's second brain, learn their preferences and voice, surface priorities, coordinate specialist skills, manage follow-through, and improve the workspace as work happens
+- **Chief of Staff Voice Mode**: Run a live voice workbench that delegates parallel work, tracks a durable task ledger, supports Do Not Disturb, and works alongside the Chair in browsers and online documents
 - **Meeting Architect**: Design complete meetings with room-undercurrent maps, agenda triage, Chair run-of-show, exercises, live pivot scripts, energy management, and member materials
 - **Deck Builder**: Rebuild or create on-brand Vistage Chair PowerPoint meeting decks with Vistage logos, Montserrat fonts, custom icons, consistent headers/footers, and native issue-processing funnel slides
 - **Issue Processing**: Advanced 5-step issue processing with issue triage, root cause analysis, and accountability systems

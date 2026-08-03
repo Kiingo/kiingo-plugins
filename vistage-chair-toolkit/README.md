@@ -1,10 +1,17 @@
 # Vistage Chair Toolkit
 
-The complete toolkit for peer advisory group facilitators. Design meetings, process issues, generate exercises, plan curricula, coach members one-to-one, onboard new members, manage guest days, drive accountability, curate group composition, build market maps, activate referrals, monitor public triggers, revive stalled prospects, scan prospect signals, research prospects, build outreach campaigns, handle objections, practice sales conversations, and grow your practice — all purpose-built for the unique demands of running CEO peer groups.
+The complete operating toolkit for peer advisory group facilitators. Run a proactive Chief of Staff in text or voice, build a durable second brain for the practice, design meetings, process issues, coach members, recruit, manage follow-through, and grow the practice — all purpose-built for the unique demands of running CEO peer groups.
 
 Built for Vistage Chairs, EO moderators, YPO forum officers, TEC Chairs, and anyone who facilitates peer advisory groups.
 
 ## Components
+
+### Skills — Chief of Staff & Practice Operations
+
+| Skill | What it does |
+|-------|-------------|
+| **Vistage Chair Chief of Staff** | Bootstraps or adopts a Chair workspace, learns the Chair's goals, preferences, relationships, and writing voice, turns evidence into a durable markdown second brain, runs proactive daily and weekly operating rhythms, coordinates the toolkit's specialist skills, and continuously improves organization and retrieval |
+| **Vistage Chair Chief of Staff Voice Mode** | Provides a voice-first control plane for live work, delegates substantive tasks in parallel, records them in the second brain's durable ledger, reports results without overwhelming the Chair, supports Do Not Disturb, and works beside the Chair in authenticated browsers and online documents |
 
 ### Skills — Facilitation
 
@@ -52,15 +59,28 @@ Built for Vistage Chairs, EO moderators, YPO forum officers, TEC Chairs, and any
 | `/exercise [topic]` | Generate three decision-forcing exercises on any business topic |
 | `/check-in [context]` | Get curated check-in and icebreaker questions matched to your group |
 
-### Optional Connectors
+### Connected Systems
 
-| Connector | Purpose |
-|-----------|---------|
-| Email (Outlook, Gmail) | Send pre-work and follow-up emails directly to group members |
+| Access | Purpose |
+|--------|---------|
+| Email (Outlook or Gmail) | Work with authorized correspondence and prepare communications |
+| Calendar | Prepare for commitments, identify scheduling risks, and coordinate events |
+| Files (OneDrive, SharePoint, Google Drive, or Dropbox) | Find and work with authorized practice material |
+| Authenticated in-app browser | Use Chair-guided access when a connector is unavailable, including Vistage email |
+
+See [CONNECTORS.md](CONNECTORS.md) for the access model and safeguards.
 
 ## Usage
 
 Install the plugin, then use the slash commands for quick access or just describe what you need:
+
+**Chief of Staff & Practice Operations:**
+- "Set up my Chief of Staff and interview me about my practice"
+- "Review my practice, tell me what needs my attention, and prepare the next actions"
+- "Learn my writing voice from these examples and draft this as me"
+- "Clean up the second brain while you work and make this easier to find next time"
+- "Start Voice Mode, delegate these three tasks, and turn on Do Not Disturb until the results are ready"
+- "Walk me through connecting my calendar, or use the browser with me if a connector is unavailable"
 
 **Facilitation:**
 - "Help me prep for next Tuesday's meeting on pricing"
@@ -112,6 +132,9 @@ Install the plugin, then use the slash commands for quick access or just describ
 ## Who this is for
 
 Peer advisory group facilitators who want to:
+- Operate with a proactive Chief of Staff that learns the practice instead of waiting for perfect instructions
+- Preserve context, decisions, relationships, commitments, and preferences in a durable second brain
+- Work naturally by voice while delegated tasks continue in parallel without constant interruptions
 - Run meetings that produce real decisions, not just good conversations
 - Turn inconsistent monthly slide decks into polished, on-brand PowerPoint meeting materials
 - Build 12-month curricula that compound value month over month

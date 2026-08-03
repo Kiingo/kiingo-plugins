@@ -1,0 +1,4 @@
+interface:
+  display_name: "Vistage Chair Chief of Staff"
+  short_description: "Proactive operating partner for Vistage Chairs"
+  default_prompt: "Use $vistage-chair-chief-of-staff to review my Chair practice, prepare what matters next, and improve the second brain as you work."

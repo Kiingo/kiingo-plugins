@@ -1,0 +1,4 @@
+interface:
+  display_name: "Vistage Chair Chief of Staff Voice Mode"
+  short_description: "Live co-work and delegated control for Chairs"
+  default_prompt: "Use $vistage-chair-chief-of-staff-voice-mode to operate this Vistage Chair workspace through Voice Mode."

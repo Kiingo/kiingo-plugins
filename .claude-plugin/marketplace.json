@@ -5,14 +5,14 @@
   },
   "metadata": {
     "description": "Kiingo plugin marketplace for Vistage Chair and peer advisory group workflows.",
-    "version": "0.13.0"
+    "version": "0.14.0"
   },
   "plugins": [
     {
       "name": "vistage-chair-toolkit",
       "source": "./vistage-chair-toolkit",
-      "version": "0.13.0",
-      "description": "Toolkit for Vistage Chairs and peer advisory facilitators: design meetings, build branded PowerPoint decks, process issues, generate exercises, plan curricula, coach members, onboard guests, manage accountability and group composition, map markets, activate referrals, monitor triggers, revive prospects, research leads, write outreach, handle objections, and practice sales conversations."
+      "version": "0.14.0",
+      "description": "Toolkit for Vistage Chairs and peer advisory facilitators: run a proactive Chief of Staff and voice workbench, build a durable practice memory, design meetings and decks, coach members, recruit, and manage follow-through."
     }
   ]
 }
