@@ -2,7 +2,7 @@
 type: workspace-manifest
 status: bootstrap
 confidentiality: chair-private
-schema_version: 2
+schema_version: 3
 created: YYYY-MM-DD
 updated: YYYY-MM-DD
 ---
@@ -15,7 +15,23 @@ updated: YYYY-MM-DD
 - Chair:
 - Workspace ID:
 - Scope: practice-and-life
-- Schema version: 2
+- Schema version: 3
+
+## Storage
+
+- Canonical residency: local | cloud
+- Access mode: filesystem | connector
+- Provider:
+- Account or context:
+- Container ID:
+- Root locator:
+- Human-visible location:
+- Workspace audience:
+- Access state: unverified
+- Conflict signal:
+- Recovery method:
+- Scheduled-runtime access:
+- Last verified:
 
 ## Canonical operating files
 

@@ -67,7 +67,7 @@ Cross-member leakage is prohibited. A useful lesson from one member may inform t
 - Refresh indexes and dashboards from canonical records.
 - Add decisions and commitments made in the current authorized conversation.
 - Perform safe micro-gardening.
-- Create missing non-sensitive scaffold files in a confirmed workspace without overwriting.
+- Create missing non-sensitive scaffold files in a confirmed canonical workspace, including through its selected connector, without overwriting.
 
 ### Suggest before applying
 
@@ -77,6 +77,7 @@ Cross-member leakage is prohibited. A useful lesson from one member may inform t
 - Make material calendar changes.
 - Change the Chair's operating profile, approval boundaries, or authorized automation contract.
 - Import a large body of confidential data.
+- Designate or migrate the canonical storage backend, account, container, root, or writable access mode.
 
 ### Explicit approval
 
@@ -87,8 +88,11 @@ Cross-member leakage is prohibited. A useful lesson from one member may inform t
 - Invite, accept, reject, remove, or commit a member or candidate.
 - Disclose group, member, Chair, or personal confidential information.
 - Delete files or make changes that are difficult to recover.
+- Change cloud sharing, permissions, ownership, or the people and groups who can reach a workspace root.
 
 An explicit user request to perform a specific external action supplies approval for that action, subject to exact target and content verification. Do not extend it to adjacent external actions.
+
+Connector transport does not by itself raise the approval level of an ordinary write to an already confirmed canonical workspace. Apply the approval level of the content and structural change. Selecting the exact cloud target authorizes only the previewed scaffold creation; it does not authorize sharing changes, bulk import, migration, replacement, or deletion.
 
 ## Communication safeguards
 

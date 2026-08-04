@@ -39,7 +39,7 @@ Accept no modifier. Follow Resume and briefing in `NOTIFICATION_POLICY.md`: atom
 
 For commands that require it:
 
-1. Merge exact candidates from the workspace ledger, Session Task Set, and exhaustively paginated visible tasks.
+1. Re-read the workspace ledger through the verified backend, then merge exact candidates from the ledger, Session Task Set, and exhaustively paginated visible tasks.
 2. Deduplicate exact host, thread, and client-thread IDs.
 3. Exclude the Voice control task, internal agents, archived tasks, and terminal tasks unless a terminal result changes an active dependency.
 4. Verify candidates with compact snapshots; read only unresolved candidates.
@@ -69,4 +69,4 @@ Accept an optional unambiguous meeting, member, group, or time scope after `with
 
 ## Completion criteria
 
-Read-only commands verify every relevant candidate or name the exact limitation. Routed commands succeed only when one task owns the work, its reservation and identifiers are recorded, the callback contract is exact, and the workspace ledger reconciles.
+Read-only commands verify every relevant candidate or name the exact limitation. Routed commands succeed only when one task owns the work, its reservation and identifiers are recorded, the callback contract is exact, and the workspace ledger reconciles through the canonical backend.

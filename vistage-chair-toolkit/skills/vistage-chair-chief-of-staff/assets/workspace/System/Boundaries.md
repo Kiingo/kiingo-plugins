@@ -12,6 +12,9 @@ updated: YYYY-MM-DD
 
 - Chair only, shared staff, or mixed:
 - Separately permissioned roots:
+- Permitted local or cloud residency:
+- Permitted synchronized devices:
+- Organization ownership requirement:
 
 ## Retention
 

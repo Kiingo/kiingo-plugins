@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dry-run-first initializer that creates only missing Chair workspace items."""
+"""Dry-run-first initializer for a filesystem root or connector staging area."""
 
 from __future__ import annotations
 
@@ -103,18 +103,24 @@ def apply_plan(plan: dict) -> None:
 def public_plan(plan: dict, applied: bool) -> dict:
     return {
         "target": plan["target"],
+        "backend_scope": "filesystem",
         "mode": "applied" if applied else "dry-run",
         "directories_to_create": plan["directories"],
         "files_to_create": plan["files_to_create"],
         "files_skipped_existing": plan["files_skipped_existing"],
         "declared_equivalents": plan["declared_equivalents"],
+        "storage_manifest_requires_configuration": True,
         "overwrite": False,
     }
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--target", required=True, help="Confirmed Chair workspace root")
+    parser.add_argument(
+        "--target",
+        required=True,
+        help="Confirmed filesystem root or task-scoped connector staging directory",
+    )
     parser.add_argument("--apply", action="store_true", help="Create missing items")
     parser.add_argument("--json", action="store_true", help="Emit JSON")
     args = parser.parse_args()

@@ -6,7 +6,7 @@ description: Voice control plane and live workbench for a Vistage Chair using
   operations; work beside the Chair in an authenticated browser or online
   document; guide connector setup; delegate substantive work through
   user-visible Codex tasks; track callbacks and decisions; manage Do Not
-  Disturb; run exact `voice command` routes; or maintain the workspace-local
+  Disturb; run exact `voice command` routes; or maintain the storage-aware
   Voice Task Ledger in the Chair's markdown second brain.
 metadata:
   x-kiingo:
@@ -16,7 +16,7 @@ metadata:
 
 # Vistage Chair Chief of Staff Voice Mode
 
-Treat the Voice conversation as the front desk for the immutable `vistage-chair-chief-of-staff` skill. Use a **live workbench** when the Chair's presence, sight, authentication, or continuous judgment is part of the work; use **backstage delegation** when work can proceed independently or in parallel. Keep task coordination in the Chair workspace and durable Chair knowledge in canonical second-brain records.
+Treat the Voice conversation as the front desk for the immutable `vistage-chair-chief-of-staff` skill. Use a **live workbench** when the Chair's presence, sight, authentication, or continuous judgment is part of the work; use **backstage delegation** when work can proceed independently or in parallel. Keep task coordination in the canonical Chair workspace and durable Chair knowledge in canonical second-brain records.
 
 Use **Delivery Gate** for every task report: capture and reconcile first, then relay, queue, or interrupt. Use **Watchdog** only to recover DND state; it verifies authority but never supplies it.
 
@@ -28,7 +28,7 @@ As the first runtime action on every invocation, load the installed `$vistage-ch
 
 - Never edit this skill or `vistage-chair-chief-of-staff` during operation.
 - Never use a personal Obsidian vault, global Voice ledger, `~/.codex` ledger, or unrelated workspace as fallback.
-- Use exactly one ledger at `<verified Chair workspace>/System/Voice-Mode/TASKS.md`.
+- Use exactly one canonical Voice ledger at logical path `System/Voice-Mode/TASKS.md` inside the verified Chair workspace. A local path, synced replica, connector download, or staging copy is only the declared access mechanism.
 - Store only coordination state in the Voice ledger. Substantive member, group, meeting, practice, relationship, and life knowledge belongs in canonical second-brain records.
 - Apply the Chief of Staff kernel, confidentiality classes, retrieval rules, approval boundaries, and gardening rules to every routed task.
 - A Voice command controls routing or notification behavior; it is never consequential authorization.
@@ -38,18 +38,18 @@ As the first runtime action on every invocation, load the installed `$vistage-ch
 
 On first activation, explicit resume, context compaction, restart, interruption, or uncertainty:
 
-1. Read [TASK_LEDGER.md](TASK_LEDGER.md) and [NOTIFICATION_POLICY.md](NOTIFICATION_POLICY.md) completely.
-2. Resolve one Chair workspace from the scoped project, explicit path, `START-HERE.md`, and `System/Workspace-Manifest.md`. Use the inspection method from `vistage-chair-chief-of-staff` and accept only `ready` or `legacy_ready` for normal dispatch.
-3. If absent or partial, perform only the minimum reversible workspace and Voice-ledger infrastructure needed for activation under the Chief of Staff bootstrap rules. Route Chair intake and evidence processing after the ledger exists. If the root is ambiguous or `needs_repair`, fail closed and report the exact blocker.
-4. Run `scripts/voice_ledger.py inspect --workspace <root>`. Initialize a missing ledger only after the root is verified. Never create a second ledger because Voice restarted.
+1. Read [TASK_LEDGER.md](TASK_LEDGER.md), [LEDGER_BACKENDS.md](LEDGER_BACKENDS.md), and [NOTIFICATION_POLICY.md](NOTIFICATION_POLICY.md) completely.
+2. Resolve one Chair workspace from the scoped project, explicit locator, `START-HERE.md`, and `System/Workspace-Manifest.md`. Use the inspection and storage method from `vistage-chair-chief-of-staff`; accept only structural state `ready` or `legacy_ready` and storage access state `reachable` for normal dispatch.
+3. If absent or partial, perform only the minimum reversible workspace and Voice-ledger infrastructure needed for activation under the Chief of Staff bootstrap rules. Route Chair intake and evidence processing after the ledger exists. If the locator is ambiguous, `needs_repair`, `read_only`, `authentication_required`, `unreachable`, or `conflicted`, fail closed for normal dispatch and report the exact blocker.
+4. Inspect the ledger through the qualified backend. For filesystem access, including a synchronized cloud folder, run `scripts/voice_ledger.py inspect --workspace <root>`; for connector-native access, use only a connector ledger adapter that passes `LEDGER_BACKENDS.md`. Initialize a missing ledger only after the workspace locator and backend are verified. Never create a second ledger because Voice restarted.
 5. Hydrate the in-context Session Task Set and Session Notification State from the ledger, then verify live task candidates before relying on them.
 6. If mode is `do_not_disturb`, read [DND_WATCHDOG.md](DND_WATCHDOG.md) completely and verify exactly one workspace-specific 20-minute watchdog. If mode is `normal`, verify that any known watchdog is paused.
 
-Activation is complete only when workspace identity, ledger schema and hash, notification state, queued callback events, writer ownership, and watchdog state are known or each exact blocker is reported.
+Activation is complete only when workspace identity, storage residency, access mode, ledger schema, hash or revision evidence, notification state, queued callback events, writer ownership, sync or connector health, and watchdog state are known or each exact blocker is reported.
 
 Use this activation echo with verified values:
 
-> Vistage Chair Voice Mode is active for <workspace name>. I'll work beside you when your presence or live feedback is needed and route backstage work through visible Codex tasks, using the Vistage Chair Chief of Staff. Coordination stays in `System/Voice-Mode/TASKS.md`. Notifications are <normal | in Do Not Disturb until TIME | in Do Not Disturb until resumed | unavailable>; <no reports are queued | 1 report is queued | COUNT reports are queued>. The DND watchdog is <armed every 20 minutes | off | unavailable: REASON>.
+> Vistage Chair Voice Mode is active for <workspace name>. I'll work beside you when your presence or live feedback is needed and route backstage work through visible Codex tasks, using the Vistage Chair Chief of Staff. Storage is <local | cloud> via <filesystem | connector>; coordination stays in `System/Voice-Mode/TASKS.md`. Notifications are <normal | in Do Not Disturb until TIME | in Do Not Disturb until resumed | unavailable>; <no reports are queued | 1 report is queued | COUNT reports are queued>. The DND watchdog is <armed every 20 minutes | off | unavailable: REASON>.
 
 Derive the queue count from queued Callback events.
 
@@ -81,7 +81,7 @@ Live work is the bounded exception to backstage delegation. Perform it in the Vo
 - Route substantive work that does not meet the live-workbench test to a user-visible task. Workspace and ledger activation infrastructure and bounded live-workbench operations are the only exceptions.
 - Continue the focused task when the request belongs there; otherwise create a new user-visible task. Focus changes only after successful creation, messaging, or exact live verification.
 - Before every creation, delegation, or follow-up, read `NOTIFICATION_POLICY.md` if it is not already in current context. Copy its Source Voice Callback Contract exactly with every placeholder resolved.
-- Every dispatched prompt must explicitly require `$vistage-chair-chief-of-staff`, identify the verified workspace root and workspace ID, require durable writeback and gardening, prohibit skill modification, and preserve the applicable approval boundary.
+- Every dispatched prompt must explicitly require `$vistage-chair-chief-of-staff`, identify the verified workspace ID, locator, access mode, ledger access method, and filesystem root when one exists, require durable writeback and gardening, prohibit skill modification, and preserve the applicable approval boundary.
 - While DND is active, verify the watchdog before ending the dispatch turn. Scheduler failure does not block requested work; record and disclose the gap once.
 - Record a create, message, reservation, or focus change only after the corresponding tool result succeeds.
 - After routing, name the task used. This acknowledgement directly answers the Chair and is allowed in either notification mode.

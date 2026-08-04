@@ -31,7 +31,9 @@ Create one section per proposed or active operation using every field below.
 - Quiet hours:
 - Authorized inputs:
 - Authoritative sources:
-- Access class: unattended | session-dependent | chair-assisted | workspace-only
+- Access class: unattended | session-dependent | chair-assisted
+- Dependency scope: workspace-only | connected-sources
+- Canonical workspace backend:
 - Required capabilities:
 - Authentication dependencies:
 - Access fallback:

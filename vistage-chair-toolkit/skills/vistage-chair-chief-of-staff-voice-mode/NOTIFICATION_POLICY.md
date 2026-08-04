@@ -1,6 +1,6 @@
 # Vistage Chair Voice Notification Policy
 
-Read this file completely before every Voice dispatch, callback delivery decision, notification command, activation, or recovery. It is the authority for callback contracts, Do Not Disturb behavior, interrupt exceptions, and queued briefing delivery. Read `DND_WATCHDOG.md` when its branch activates.
+Read this file completely before every Voice dispatch, callback delivery decision, notification command, activation, or recovery. It is the authority for callback contracts, Do Not Disturb behavior, interrupt exceptions, and queued briefing delivery. Read `LEDGER_BACKENDS.md` when storage access is non-local or uncertain. Read `DND_WATCHDOG.md` when its branch activates.
 
 ## Authority
 
@@ -16,13 +16,17 @@ Copy this block exactly into every task creation, delegation, or follow-up promp
 SOURCE VISTAGE CHAIR VOICE CALLBACK CONTRACT
 Source Voice task: <source-thread-id>
 Source Voice host: <exact source-host-id | unknown>
-Verified Chair workspace: <absolute-workspace-path>
+Verified Chair workspace locator: <absolute filesystem path | stable connector root locator>
+Workspace storage: <local | cloud> via <filesystem | connector>
+Workspace provider/account: <provider and non-secret account or context | none>
+Filesystem workspace root: <absolute-workspace-path | none>
 Workspace ID: <workspace-id>
-Voice ledger: <absolute-workspace-path>/System/Voice-Mode/TASKS.md
+Voice ledger logical path: System/Voice-Mode/TASKS.md
+Voice ledger access: <filesystem path | connector item ID and provider>
 Dispatch notification snapshot: <normal | do_not_disturb>
 Snapshot recorded at: <ISO-8601 timestamp with offset>
 
-Use $vistage-chair-chief-of-staff for the substantive work. Read the verified workspace instructions, START-HERE.md, manifest, boundaries, sources, and applicable Chief of Staff references. Work only within the skill's immutable kernel and the workspace's authorized scope. Write durable results to canonical second-brain records, close decisions and commitments, garden touched material, and never edit either installed skill.
+Use $vistage-chair-chief-of-staff for the substantive work. Read the verified workspace instructions, START-HERE.md, manifest, boundaries, sources, storage locator, and applicable Chief of Staff references. Read live Voice notification state through the Voice ledger access method above; do not use a stale download, backup, or competing synced copy. Work only within the skill's immutable kernel and the workspace's authorized scope. Write durable results to canonical second-brain records, close decisions and commitments, garden touched material, and never edit either installed skill.
 
 When you finish, are blocked, or need a decision, use `send_message_to_thread` to send the Source Voice task one concise report. If direct thread messaging is unavailable, put the same report in your final response.
 
@@ -107,7 +111,7 @@ If the atomic transition fails, do not claim notifications resumed. A requested 
 
 ## Completion criteria
 
-- Dispatch: exact callback contract, workspace, task identity, and notification snapshot are durably recorded.
+- Dispatch: exact callback contract, workspace locator, ledger access method, task identity, and notification snapshot are durably recorded.
 - Callback: task state is reconciled and one delivery outcome is recorded.
 - DND activation: durable mode and watchdog outcome are verified and acknowledged.
 - Resume: normal mode, included event IDs, watchdog outcome, and one briefing are verified.

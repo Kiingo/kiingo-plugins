@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Initialize, inspect, validate, and atomically replace a Chair Voice ledger."""
+"""Filesystem adapter for a Chair Voice ledger.
+
+This script initializes, inspects, validates, hashes, and atomically replaces
+the canonical Voice ledger only when the selected workspace is reachable through
+a local filesystem path, including a locally synchronized cloud folder.
+"""
 
 from __future__ import annotations
 
@@ -27,10 +32,22 @@ REQUIRED_HEADINGS = (
 )
 REQUIRED_FRONTMATTER = {
     "type": "vistage-chair-voice-task-ledger",
-    "schema": "1",
     "confidentiality": "chair-private",
     "ledger_relative_path": "System/Voice-Mode/TASKS.md",
 }
+SUPPORTED_SCHEMAS = {"1", "2"}
+SCHEMA2_REQUIRED = (
+    "storage_residency",
+    "access_mode",
+    "storage_provider",
+    "account_context",
+    "workspace_locator",
+    "workspace_root_last_verified",
+    "workspace_locator_display",
+    "ledger_item_id",
+)
+VALID_RESIDENCY = {"local", "cloud"}
+VALID_ACCESS_MODE = {"filesystem", "connector"}
 VALID_MODES = {"normal", "do_not_disturb"}
 VALID_WATCHDOG = {"armed", "paused", "unavailable", "unknown"}
 
@@ -117,9 +134,22 @@ def validate_text(text: str, expected_workspace_id: str | None = None) -> list[s
     for field, expected in REQUIRED_FRONTMATTER.items():
         if meta.get(field) != expected:
             errors.append(f"Frontmatter {field!r} must equal {expected!r}.")
+    schema = meta.get("schema")
+    if schema not in SUPPORTED_SCHEMAS:
+        errors.append(f"Frontmatter 'schema' must be one of {sorted(SUPPORTED_SCHEMAS)}.")
     for field in ("workspace_id", "workspace_root_last_verified", "writer_source", "writer_host", "updated_at"):
         if not meta.get(field) or meta[field].lower() == "none":
             errors.append(f"Frontmatter {field!r} must be populated.")
+    if schema == "2":
+        for field in SCHEMA2_REQUIRED:
+            if not meta.get(field):
+                errors.append(f"Frontmatter {field!r} must be populated for schema 2.")
+        if meta.get("storage_residency") not in VALID_RESIDENCY:
+            errors.append(f"storage_residency must be one of {sorted(VALID_RESIDENCY)}.")
+        if meta.get("access_mode") not in VALID_ACCESS_MODE:
+            errors.append(f"access_mode must be one of {sorted(VALID_ACCESS_MODE)}.")
+        if meta.get("access_mode") == "connector":
+            errors.append("Connector-native Voice ledgers require a connector ledger adapter, not this filesystem adapter.")
     if expected_workspace_id and meta.get("workspace_id") != expected_workspace_id:
         errors.append("Candidate workspace_id differs from the current ledger.")
     for heading in REQUIRED_HEADINGS:
@@ -154,16 +184,33 @@ def manifest_workspace_id(workspace: Path) -> str | None:
     return value or None
 
 
-def render_ledger(workspace: Path, workspace_id: str, writer_source: str, writer_host: str) -> str:
+def render_ledger(
+    workspace: Path,
+    workspace_id: str,
+    writer_source: str,
+    writer_host: str,
+    storage_residency: str,
+    storage_provider: str,
+    account_context: str,
+    workspace_locator_display: str,
+) -> str:
     timestamp = now()
     automation_name = f"Vistage Chair Voice DND Watchdog - {workspace_id}"
+    workspace_text = str(workspace)
     return f"""---
 type: vistage-chair-voice-task-ledger
-schema: 1
+schema: 2
 confidentiality: chair-private
 workspace_id: {quote(workspace_id)}
-workspace_root_last_verified: {quote(str(workspace))}
+storage_residency: {quote(storage_residency)}
+access_mode: "filesystem"
+storage_provider: {quote(storage_provider)}
+account_context: {quote(account_context)}
+workspace_locator: {quote(workspace_text)}
+workspace_root_last_verified: {quote(workspace_text)}
+workspace_locator_display: {quote(workspace_locator_display)}
 ledger_relative_path: {quote(LEDGER_RELATIVE.as_posix())}
+ledger_item_id: "none"
 writer_source: {quote(writer_source)}
 writer_host: {quote(writer_host)}
 updated_at: {quote(timestamp)}
@@ -262,9 +309,16 @@ def command_inspect(args) -> int:
             "valid": not errors,
             "errors": errors,
             "sha256": file_hash(path),
+            "schema": meta.get("schema"),
             "workspace_id": meta.get("workspace_id"),
+            "storage_residency": meta.get("storage_residency"),
+            "access_mode": meta.get("access_mode"),
+            "storage_provider": meta.get("storage_provider"),
+            "account_context": meta.get("account_context"),
+            "workspace_locator": meta.get("workspace_locator"),
             "workspace_root_last_verified": meta.get("workspace_root_last_verified"),
             "workspace_root_matches": meta.get("workspace_root_last_verified") == str(workspace),
+            "ledger_item_id": meta.get("ledger_item_id"),
             "writer_source": meta.get("writer_source"),
             "writer_host": meta.get("writer_host"),
             "notification_mode": bullet_value(text, "Notification state", "mode"),
@@ -282,7 +336,17 @@ def command_init(args) -> int:
     if path.exists():
         return output({"created": False, "ledger": str(path), "reason": "already_exists"}, 1)
     workspace_id = args.workspace_id or manifest_workspace_id(workspace) or str(uuid.uuid4())
-    content = render_ledger(workspace, workspace_id, args.writer_source, args.writer_host)
+    display = args.workspace_locator_display or str(workspace)
+    content = render_ledger(
+        workspace,
+        workspace_id,
+        args.writer_source,
+        args.writer_host,
+        args.storage_residency,
+        args.storage_provider,
+        args.account_context,
+        display,
+    )
     errors = validate_text(content)
     if errors:
         return output({"created": False, "errors": errors}, 1)
@@ -303,6 +367,10 @@ def command_init(args) -> int:
             "created": True,
             "ledger": str(path),
             "workspace_id": workspace_id,
+            "schema": "2",
+            "storage_residency": args.storage_residency,
+            "access_mode": "filesystem",
+            "storage_provider": args.storage_provider,
             "manifest_update_required": manifest_workspace_id(workspace) != workspace_id,
             "sha256": file_hash(path),
         }
@@ -335,6 +403,8 @@ def command_replace(args) -> int:
         )
     current_text = path.read_text(encoding="utf-8")
     current_meta = frontmatter(current_text)
+    if current_meta.get("schema") == "2" and current_meta.get("access_mode") == "connector":
+        return output({"replaced": False, "errors": ["Use a connector ledger adapter for connector-backed ledgers."]}, 1)
     candidate_text = candidate.read_text(encoding="utf-8")
     errors = validate_text(candidate_text, current_meta.get("workspace_id"))
     candidate_meta = frontmatter(candidate_text)
@@ -342,6 +412,8 @@ def command_replace(args) -> int:
         errors.append("Candidate ledger_relative_path is invalid.")
     if candidate_meta.get("workspace_root_last_verified") != str(workspace):
         errors.append("Candidate workspace_root_last_verified differs from the resolved workspace.")
+    if candidate_meta.get("schema") == "2" and candidate_meta.get("workspace_locator") != str(workspace):
+        errors.append("Candidate workspace_locator differs from the resolved workspace.")
     if errors:
         return output({"replaced": False, "errors": errors}, 1)
 
@@ -377,6 +449,10 @@ def build_parser() -> argparse.ArgumentParser:
     init.add_argument("--writer-source", required=True)
     init.add_argument("--writer-host", default="unknown")
     init.add_argument("--workspace-id")
+    init.add_argument("--storage-residency", choices=sorted(VALID_RESIDENCY), default="local")
+    init.add_argument("--storage-provider", default="none")
+    init.add_argument("--account-context", default="local")
+    init.add_argument("--workspace-locator-display")
 
     replace = subparsers.add_parser("replace")
     replace.add_argument("--workspace", required=True)

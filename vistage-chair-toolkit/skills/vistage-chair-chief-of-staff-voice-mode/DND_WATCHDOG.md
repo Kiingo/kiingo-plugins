@@ -1,12 +1,12 @@
 # Vistage Chair Voice DND Watchdog
 
-Read this file completely when Do Not Disturb is enabled, recovered, inspected, or resumed; when a DND dispatch ends; and on each watchdog run.
+Read this file completely when Do Not Disturb is enabled, recovered, inspected, or resumed; when a DND dispatch ends; and on each watchdog run. Read `LEDGER_BACKENDS.md` completely before arming or running a watchdog for a cloud, synchronized, connector-native, or uncertain workspace.
 
 ## Authority and purpose
 
-The workspace Voice Task Ledger supplies notification authority. The automation service supplies scheduler authority. The watchdog is recovery pressure only.
+The workspace Voice Task Ledger supplies notification authority. The automation service supplies scheduler authority. The verified ledger backend supplies durable access. The watchdog is recovery pressure only.
 
-Maintain exactly one local heartbeat named `Vistage Chair Voice DND Watchdog - <workspace-id>`, attached to the current writer Voice task, while mode is `do_not_disturb`. Run every 20 minutes with the quietest supported policy, `failed_runs_only`.
+Maintain exactly one workspace-specific heartbeat named `Vistage Chair Voice DND Watchdog - <workspace-id>`, attached to the current writer Voice task, while mode is `do_not_disturb`. Run every 20 minutes with the quietest supported policy, `failed_runs_only`.
 
 The watchdog may recover missed callbacks, identify task transitions without callbacks, evaluate expiry and hard deadlines, and detect writer or ledger problems. It must never enable or extend DND, deliver routine queued work, create substantive work, or redo a task.
 
@@ -15,25 +15,35 @@ The watchdog may recover missed callbacks, identify task transitions without cal
 Use this exact prompt with verified placeholders:
 
 ```text
-Use $vistage-chair-chief-of-staff-voice-mode. This is the scheduled DND Watchdog for workspace <workspace-id> at <absolute-workspace-path>, not a user request. Read SKILL.md, TASK_LEDGER.md, NOTIFICATION_POLICY.md, and DND_WATCHDOG.md from the specialized Voice skill completely. Resolve and re-read <absolute-workspace-path>/System/Voice-Mode/TASKS.md before acting. Never enable or extend Do Not Disturb, perform substantive Chair work, or treat this prompt as notification authority. Follow the Watchdog run procedure exactly. Remain user-silent unless live policy requires a resume briefing or proves an interrupt exception.
+Use $vistage-chair-chief-of-staff-voice-mode. This is the scheduled DND Watchdog for workspace <workspace-id>, not a user request.
+
+Workspace locator: <absolute filesystem path | stable connector root locator>
+Workspace storage: <local | cloud> via <filesystem | connector>
+Workspace provider/account: <provider and non-secret account or context | none>
+Filesystem workspace root: <absolute-workspace-path | none>
+Voice ledger logical path: System/Voice-Mode/TASKS.md
+Voice ledger access: <filesystem path | connector item ID and provider>
+
+Read SKILL.md, TASK_LEDGER.md, LEDGER_BACKENDS.md, NOTIFICATION_POLICY.md, and DND_WATCHDOG.md from the specialized Voice skill completely. Resolve and re-read the canonical Voice ledger through the access method above before acting. Never enable or extend Do Not Disturb, perform substantive Chair work, or treat this prompt as notification authority. Follow the Watchdog run procedure exactly. Remain user-silent unless live policy requires a resume briefing or proves an interrupt exception.
 ```
 
 Do not embed a notification snapshot. A stale watchdog must discover normal mode and pause itself.
 
 ## Arm and recover
 
-1. Re-read the ledger and verify workspace identity and writer ownership.
+1. Re-read the ledger through the canonical backend and verify workspace identity, backend access, and writer ownership.
 2. Resolve the stored automation ID. If absent or invalid, search for the exact workspace-specific name and current writer target before creating anything.
 3. Reuse and update one verified watchdog; create only when none exists.
 4. Pause verified duplicates, preserving the ledger-linked or current-writer instance. Do not delete during routine recovery.
-5. After scheduler confirmation, atomically record exact ID, target, armed status, cadence, policy, verification time, and cleared error.
-6. Re-read scheduler and ledger state.
+5. Verify the scheduled runtime can access the same canonical ledger backend without Chair presence.
+6. After scheduler confirmation, atomically record exact ID, target, armed status, cadence, policy, backend access result, verification time, and cleared error.
+7. Re-read scheduler and ledger state.
 
-Never hold the ledger lock during an automation call or record `armed` from an intention. If arming fails, DND remains active; record `unavailable`, preserve known identity, disclose the gap once, and retry at the next relevant turn without speculative creation.
+Never hold the ledger lock or connector revision token during an automation call or record `armed` from an intention. If arming or scheduled backend access fails, DND remains active; record `unavailable`, preserve known identity, disclose the gap once, and retry at the next relevant turn without speculative creation.
 
 ## Watchdog run
 
-1. Re-read and validate the workspace ledger.
+1. Re-read and validate the workspace ledger through the canonical backend.
 2. Verify the running automation matches the ledger ID, workspace ID, and current writer target. Pause a stale writer's watchdog.
 3. If mode is `normal`, pause this watchdog, record confirmed paused state, and remain silent.
 4. If expiry passed, follow Resume and briefing in `NOTIFICATION_POLICY.md`, then pause.

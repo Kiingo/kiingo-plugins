@@ -47,7 +47,7 @@ updated: YYYY-MM-DD
 
 ## Sources of truth
 
-The manifest declares canonical locations and any coherent legacy equivalents. The source register declares authoritative systems and precedence.
+The manifest declares canonical storage, locations, and coherent legacy equivalents. The source register declares access authority, authoritative systems, and precedence.
 
 ## Operating note
 

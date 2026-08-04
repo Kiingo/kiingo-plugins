@@ -12,6 +12,12 @@ Apply three levels in order:
 
 A preference may alter a default but never an invariant.
 
+## Canonical storage
+
+The logical markdown tree is portable across local filesystems, synchronized cloud folders, and qualified connector-native storage. Storage residency and access mode do not change canonical domains, memory admission, provenance, or confidentiality.
+
+When choosing, verifying, migrating, or recovering the backend, read [storage-backends.md](storage-backends.md) completely. Keep storage identity in the manifest and connection authority in the source register. A cache, export, staging directory, or synchronized replica is not a second canonical workspace.
+
 ## Workspace states
 
 - `absent`: the root does not exist or contains no Chair material.
@@ -21,6 +27,8 @@ A preference may alter a default but never an invariant.
 - `needs_repair`: ambiguity, conflicting canonical records, unsafe boundaries, or broken navigation makes reliable retrieval or writeback impossible.
 
 Nonstandard does not mean broken. Use `legacy_ready` when adapters and declared equivalents make an existing system reliable.
+
+Workspace structure and storage access are separate axes. A `ready` workspace may temporarily be `read_only`, `authentication_required`, `unreachable`, or `conflicted`; do not relabel its structure merely because access failed.
 
 ## Operating files
 
@@ -63,15 +71,15 @@ Preserve an existing structure when it satisfies the invariants. Add thin adapte
 
 Before structural migration, show:
 
-- exact current and proposed paths;
+- exact current and proposed paths or connector locators;
 - canonical-source changes;
 - affected links and integrations;
 - confidentiality implications;
 - rollback method;
 - unresolved ambiguity.
 
-Apply an approved migration from a checkpoint, verify every target and link, and retain consequential history.
+Apply an approved migration from a checkpoint, verify every target and link in the destination, update scheduled dependencies, and make the prior copy read-only or clearly non-canonical. Never leave both copies writable.
 
 ## Organization completion
 
-Organization is complete when every active domain has a declared canonical location and navigation path, existing coherent structures are preserved, invariants hold, and every proposed structural change is either verified after approval or recorded in `System/Brain-Health.md`.
+Organization is complete when every active domain has a declared canonical location and navigation path, one verified canonical backend is recorded, no competing writable copy exists, existing coherent structures are preserved, invariants hold, and every proposed structural change is either verified after approval or recorded in `System/Brain-Health.md`.

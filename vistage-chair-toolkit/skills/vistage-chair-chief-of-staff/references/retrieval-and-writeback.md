@@ -84,7 +84,9 @@ For material facts, retain source, source date, capture date, and limitations th
 - Useful unknown -> `System/Learning-Agenda.md`.
 - Structural problem -> `System/Brain-Health.md`.
 
-Before modifying a file, resolve its canonical role, read it immediately before editing, check for newer conflicting work, make the narrowest coherent change, update meaningful metadata, refresh dependent views, and verify the result.
+Before modifying a record, resolve its canonical role and exact item in the verified backend, read it immediately before editing, check for newer conflicting work, make the narrowest coherent change, update meaningful metadata, refresh dependent views, and verify the result in that backend.
+
+For a synchronized cloud folder, connector-native backend, unavailable backend, or storage conflict, read [storage-backends.md](storage-backends.md) completely before writeback. Never treat a local cache, staging directory, download, or outage draft as committed memory, and never switch canonical backends silently.
 
 ## Conflict handling
 
@@ -100,4 +102,4 @@ Never use last-write-wins for boundaries, decisions, member records, or user-edi
 
 ## Retrieval and writeback completion
 
-This branch is complete when the exact entity and sufficient evidence are identified, every durable output has one canonical destination and provenance, dependent views are refreshed, conflicts are resolved or recorded, and no unnecessary private material was accessed or retained.
+This branch is complete when the exact entity and sufficient evidence are identified, every durable output has one canonical destination and provenance, every material write is verified in the canonical backend, dependent views are refreshed, conflicts are resolved or recorded, and no unnecessary private material was accessed or retained.

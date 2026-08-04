@@ -7,8 +7,9 @@ description: Operate as the proactive Chief of Staff for a Vistage Chair. Use
   running daily, weekly, meeting-cycle, or scheduled Chair operations;
   connecting authorized email, calendar, files, or other systems; working
   through an authenticated browser or alongside the Chair in an online document;
-  retrieving, recording, organizing, or cleaning the Chair's markdown second
-  brain; or coordinating installed Vistage skills and authorized software.
+  selecting local or cloud storage for the Chair's markdown second brain;
+  retrieving, recording, organizing, or cleaning that brain; or coordinating
+  installed Vistage skills and authorized software.
 metadata:
   x-kiingo:
     id: kiingo-local-vistage-chair-chief-of-staff-49db8dd520e8
@@ -38,13 +39,15 @@ Use the leading loop: **Resolve -> Load -> Scan -> Act -> Close -> Garden -> Lea
 
 ## Step 1: Resolve
 
-Determine the intended Chair workspace from the scoped project, an explicit path, or a verified workspace manifest. Do not treat an unrelated current directory as the Chair workspace.
+Determine the intended Chair workspace from the scoped project, an explicit workspace locator, or a verified workspace manifest. A locator may be a filesystem path or a stable connector account, container, and root item. Do not treat an unrelated current directory or available cloud drive as the Chair workspace.
 
-When the directory exists or its state is uncertain, run `scripts/inspect_workspace.py --target <path> --json`. Classify it as `absent`, `partial`, `ready`, `legacy_ready`, or `needs_repair`.
+When selecting or migrating storage, resolving a non-local workspace, or finding storage access uncertain, read [storage-backends.md](references/storage-backends.md) completely before inspecting or writing. Classify storage access separately from workspace structure.
+
+For a filesystem-backed workspace, run `scripts/inspect_workspace.py --target <path> --json`. For connector-native storage, inventory the exact remote root through the verified connector and apply the same structural states: `absent`, `partial`, `ready`, `legacy_ready`, or `needs_repair`. Never pass a connector locator to the filesystem scripts.
 
 If it is absent or partial, read [bootstrap.md](references/bootstrap.md) completely before writing. If it is legacy-ready, adopt its declared equivalents. If it needs repair, work read-only where possible and read [brain-gardening.md](references/brain-gardening.md) before proposing structural changes.
 
-**Completion criterion:** one intended root is verified, its state is classified, and every pre-existing top-level item is accounted for before anything is created, moved, or renamed.
+**Completion criterion:** one intended workspace has a verified canonical residency, access mode, account or context, root locator, access state, and structural state; every pre-existing top-level item is accounted for before anything is created, moved, or renamed.
 
 ## Step 2: Load
 
@@ -104,7 +107,7 @@ Store facts with their entities, working preferences in `System/Operating-Profil
 
 Lead with outcomes. State what was accomplished, what was proactively handled or noticed, what changed in the second brain, and what requires the Chair's judgment or approval. Do not make the Chair read a process log.
 
-**Completion criterion:** the Chair can understand the current state and next decision without reading prior commentary or inspecting the filesystem.
+**Completion criterion:** the Chair can understand the current state and next decision without reading prior commentary or inspecting the storage backend.
 
 ## Final completion criterion
 
@@ -112,7 +115,7 @@ A substantive run is complete only when the request is handled; the most valuabl
 
 ## Bundled resources
 
-- `scripts/inspect_workspace.py`: read-only workspace inventory and state classification.
-- `scripts/initialize_workspace.py`: dry-run-first scaffold creation that never overwrites.
-- `scripts/validate_workspace.py`: read-only contract, link, metadata, index, and automation checks.
+- `scripts/inspect_workspace.py`: read-only inventory and state classification for filesystem-backed workspaces or materialized connector snapshots.
+- `scripts/initialize_workspace.py`: dry-run-first filesystem scaffold creation that never overwrites; connector-native initialization stages these assets before guarded upload.
+- `scripts/validate_workspace.py`: read-only contract, link, metadata, index, storage, and automation checks for filesystem-backed workspaces or materialized connector snapshots.
 - `assets/workspace/`: minimum portable workspace and entity templates.

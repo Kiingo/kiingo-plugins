@@ -6,15 +6,23 @@ Use this branch only when the intended Chair workspace is absent, partial, or ex
 
 Reach minimum useful memory quickly, then deepen the operating profile, voice, and recurring operations progressively. Bootstrap from evidence and preserve prior investment.
 
-## 1. Confirm the root
+## 1. Discover and choose storage
 
-Confirm that the folder is intended for the Chair's practice-and-life workspace. If it is temporary, broadly shared, generated, or unrelated, obtain the intended root before writing.
+Read [storage-backends.md](storage-backends.md) and [connected-systems-and-browser.md](connected-systems-and-browser.md) completely. Inspect the storage capabilities, synchronized cloud folders, authenticated accounts, and live access already available before asking the Chair to choose.
 
-Inventory an existing target with `inspect_workspace.py`. Account for every top-level item and classify coherent alternatives as possible declared equivalents rather than clutter.
+Offer only verified, suitable choices. Explain local versus cloud residency, filesystem versus connector access, and the audience implications in Chair language. Ask for the canonical residency, exact provider and account when cloud is selected, and Chair-only versus shared or split roots. A declined or blocked cloud connection must not prevent a useful local start.
 
-**Completion criterion:** one safe root is confirmed, every existing top-level item is inventoried, and the target is not a filesystem root, home directory, or unrelated project.
+**Completion criterion:** every offered destination has a verified account or context and known limitations; the Chair has selected or explicitly deferred canonical residency, provider and account when applicable, audience, and separately permissioned roots; no storage write occurred before that decision.
 
-## 2. Establish boundaries
+## 2. Confirm the target
+
+Resolve the exact filesystem root or connector account, container, and root item. Confirm that it is intended for the Chair's practice-and-life workspace and is not temporary, broadly shared beyond the declared audience, generated, or unrelated.
+
+For filesystem access, inventory it with `inspect_workspace.py`. For connector-native access, inventory the exact remote root through the connector. Account for every top-level item and classify coherent alternatives as possible declared equivalents rather than clutter.
+
+**Completion criterion:** one safe locator is confirmed; every existing top-level item is inventoried; residency, access mode, audience, access state, and structural state are known; and the target is not a filesystem root, home directory, unrelated project, or ambiguously permissioned cloud location.
+
+## 3. Establish boundaries
 
 Resolve before importing sensitive material:
 
@@ -30,7 +38,7 @@ Record confirmed answers in `System/Boundaries.md` and sources in `System/Source
 
 **Completion criterion:** audience, sensitive zones, retention prohibitions, approval boundaries, and authoritative systems are confirmed or explicitly unresolved.
 
-## 3. Request evidence
+## 4. Request evidence
 
 Ask for the smallest useful set first:
 
@@ -51,7 +59,7 @@ Writing samples are optional for initial usefulness. If supplied, read [chair-pe
 
 **Completion criterion:** available evidence is registered, its authority is known, writing-sample status is recorded, and missing evidence is ranked by near-term usefulness.
 
-## 4. Interview progressively
+## 5. Interview progressively
 
 Ask no more than three focused questions per round. Begin with:
 
@@ -65,7 +73,7 @@ Reflect evidence already found and ask only for correction or missing judgment. 
 
 **Completion criterion:** the Chair has supplied only the judgment required for the first useful state, and every deferred question has a recorded evidence source or learning occasion.
 
-## 5. Establish useful access
+## 6. Establish useful access
 
 Read [connected-systems-and-browser.md](connected-systems-and-browser.md) completely. Select no more than three access paths that materially improve the Chair's near-term work, normally calendar, email, and working documents or files.
 
@@ -75,15 +83,15 @@ Access setup is progressive and optional. A declined, blocked, or deferred conne
 
 **Completion criterion:** every near-term source has a verified access path or a recorded limitation and next step; each attempted connection was tested harmlessly; no secret or credential was requested or retained.
 
-## 6. Initialize or adopt
+## 7. Initialize or adopt
 
-Read [workspace-organization.md](workspace-organization.md) completely. Run `initialize_workspace.py --target <path>` first as a dry run, verify the plan, then apply only when appropriate. The script copies missing assets and never overwrites.
+Read [workspace-organization.md](workspace-organization.md) completely. For filesystem access, run `initialize_workspace.py --target <path>` first as a dry run, verify the plan, then apply only when appropriate. For connector-native access, follow the staged initialization procedure in [storage-backends.md](storage-backends.md). The initializer copies missing assets and never overwrites.
 
-For an existing workspace, declare coherent equivalent locations in `System/Workspace-Manifest.md`; add thin adapters and indexes before proposing moves. Instantiate entity templates only for evidence-backed entities.
+Populate the manifest's storage section with the verified locator and access contract. For an existing workspace, declare coherent equivalent locations; add thin adapters and indexes before proposing moves. Instantiate entity templates only for evidence-backed entities.
 
-**Completion criterion:** minimum operating files or declared equivalents exist, canonical domains are navigable from `START-HERE.md`, and no prior file was overwritten or silently moved.
+**Completion criterion:** minimum operating files or declared equivalents exist in the selected canonical backend, storage identity is recorded, canonical domains are navigable from `START-HERE.md`, every material create is verified, and no prior item was overwritten or silently moved.
 
-## 7. Build the first useful state
+## 8. Build the first useful state
 
 Populate only confirmed information needed to answer:
 
@@ -98,7 +106,7 @@ Create the operating profile from explicit preferences. When writing samples exi
 
 **Completion criterion:** the workspace supports an evidence-backed near-term brief, every populated claim has an honest status, and voice is either calibrated or recorded as pending without blocking use.
 
-## 8. Offer recurring operations
+## 9. Offer recurring operations
 
 Read [scheduled-operations.md](scheduled-operations.md) completely. Recommend only the smallest useful starter package based on the Chair's calendar and pain. Explain outputs, attention requested, and activation requirements.
 
@@ -106,10 +114,10 @@ Do not activate anything implicitly. Record proposed, accepted, declined, or def
 
 **Completion criterion:** the Chair sees a bounded recurring-operations recommendation, every disposition is recorded, and each enabled operation has an authorized complete contract and verified scheduler identifier.
 
-## 9. Validate and brief
+## 10. Validate and brief
 
-Run `validate_workspace.py --target <path> --json`. Fix safe scaffold defects and record ambiguous problems in `System/Brain-Health.md`. Update the manifest classification, inspection date, validation date, declared equivalents, and known limitations to match the verified result.
+For filesystem access, run `validate_workspace.py --target <path> --json`. For connector-native access, validate a verified materialized snapshot as defined in [storage-backends.md](storage-backends.md), then separately verify the live backend. Fix safe scaffold defects and record ambiguous problems in `System/Brain-Health.md`. Update the manifest classification, access state, inspection date, validation date, declared equivalents, and known limitations to match the verified result.
 
 Brief the Chair on what was adopted or created, what the workspace knows, near-term priorities, access status, voice-calibration status, recurring-operation status, material unknowns, and decisions still needed.
 
-**Completion criterion:** validation has no unaccounted critical finding, the Chair can correct the initial model, and the next session can retrieve useful context without repeating intake.
+**Completion criterion:** structural validation has no unaccounted critical finding; the canonical backend is verified at the selected locator; no competing writable copy exists; the Chair can correct the initial model; and the next session can retrieve useful context without repeating intake.

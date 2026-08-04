@@ -15,7 +15,9 @@ Do not use public search as a substitute for private access. Do not make the Cha
 
 Resolve access source by source and account by account. A restriction or successful connection for one mailbox, calendar, drive, or identity does not establish the state of another; verify each capability the task actually needs.
 
-**Completion criterion:** the source, account or context, access rung, authority, permissions, freshness, and material limitations are verified or each unresolved element is explicit.
+When a file service may hold the canonical Chair workspace, read [storage-backends.md](storage-backends.md) completely. Connector availability, stored authentication, live access, write permission, and fitness as canonical storage are separate findings; do not collapse them into "connected."
+
+**Completion criterion:** the source, account or context, access rung, authority, permissions, freshness, and material limitations are verified or each unresolved element is explicit; a storage connector is not called canonical until it passes the storage-backend contract.
 
 ## Just-in-time connection
 

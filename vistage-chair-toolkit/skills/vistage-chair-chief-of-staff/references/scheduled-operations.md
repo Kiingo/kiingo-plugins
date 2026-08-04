@@ -10,16 +10,22 @@ Scheduled runs may read authorized sources, prepare internal artifacts, and upda
 
 ## Access readiness
 
-Classify every proposed operation before activation:
+Classify every proposed operation on two axes before activation.
 
-- **Unattended:** every required source is available to the scheduler through a tested authorized connector or equivalent capability without the Chair being present.
-- **Session-dependent:** the operation relies on an authenticated browser session that may expire or become unavailable.
+Execution access:
+
+- **Unattended:** every required input and the canonical output backend are available to the scheduler through tested authorized capabilities without the Chair being present.
+- **Session-dependent:** the operation relies on an authenticated browser or session that may expire or become unavailable.
 - **Chair-assisted:** login, multifactor authentication, consent, or live judgment requires the Chair; schedule preparation or a prompt to begin, not a promise of unattended completion.
+
+Dependency scope:
+
 - **Workspace-only:** the operation needs only the verified Chair workspace.
+- **Connected-sources:** the operation also needs one or more live systems.
 
-Read [connected-systems-and-browser.md](connected-systems-and-browser.md) before configuring a source or browser dependency. Test the exact runtime access path, not merely the interactive session used during setup. Do not describe session-dependent or Chair-assisted work as fully automated. When unattended access is unavailable, redesign the operation around a useful workspace-only output or a timely invitation to work together.
+A cloud-resident workspace can be workspace-only in scope while still requiring unattended connector access. Read [connected-systems-and-browser.md](connected-systems-and-browser.md) before configuring a source or browser dependency, and [storage-backends.md](storage-backends.md) before depending on non-local canonical storage. Test the exact runtime access path, including writeback and verification in the canonical backend, not merely the interactive session used during setup. Never fall back to another writable workspace.
 
-**Completion criterion:** every required input has one tested access class and fallback; authentication expiry and Chair-presence dependencies are explicit; the promised output matches what the scheduled runtime can actually reach.
+**Completion criterion:** every required input and the canonical output backend have one tested execution class and fallback; dependency scope, authentication expiry, Chair-presence dependencies, and storage limitations are explicit; the promised output matches what the scheduled runtime can actually reach and verify.
 
 ## Starter pack
 
@@ -71,6 +77,7 @@ Every enabled operation must have one entry in `System/Automation-Registry.md` c
 - trigger, cadence, timezone, and quiet hours;
 - authorized inputs and authoritative sources;
 - access class, required capabilities, authentication dependencies, and fallback;
+- dependency scope and canonical workspace backend;
 - output location and retention;
 - notification threshold and destination;
 - approval level and prohibited actions;
@@ -103,4 +110,4 @@ Disable the actual scheduler before changing the registry state. Preserve conseq
 
 ## Scheduled-operation completion
 
-A scheduled operation is ready only when its contract is complete, exact activation is authorized, the scheduler identifier is recorded, a test verifies source access, output path, and notification behavior in the scheduled runtime, and no external action exceeds its approval boundary. A run is complete only when its output and run state are recorded or its exact access or execution failure is surfaced.
+A scheduled operation is ready only when its contract is complete, exact activation is authorized, the scheduler identifier is recorded, a test verifies source access, canonical-backend writeback, output verification, and notification behavior in the scheduled runtime, and no external action exceeds its approval boundary. A run is complete only when its output is verified in the canonical backend and run state is recorded, or its exact access or execution failure is surfaced.

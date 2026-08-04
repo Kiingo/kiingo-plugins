@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only validation for the Chair workspace contract."""
+"""Validate a filesystem Chair workspace or materialized connector snapshot."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ import re
 from pathlib import Path
 
 
+CURRENT_SCHEMA_VERSION = "3"
 BASELINE_FILE_GROUPS = (
     ("AGENTS.md",),
     ("CLAUDE.md",),
@@ -22,7 +23,7 @@ BASELINE_FILE_GROUPS = (
     ("System/Opportunity-Backlog.md",),
     ("System/Brain-Health.md",),
 )
-V2_FILES = (
+CONTRACT_FILES = (
     "System/Workspace-Manifest.md",
     "System/Operating-Profile.md",
     "System/Voice-Profile.md",
@@ -48,6 +49,12 @@ AUTOMATION_FIELDS = (
     "Quiet hours",
     "Authorized inputs",
     "Authoritative sources",
+    "Access class",
+    "Dependency scope",
+    "Canonical workspace backend",
+    "Required capabilities",
+    "Authentication dependencies",
+    "Access fallback",
     "Output location",
     "Retention",
     "Notification threshold",
@@ -60,6 +67,29 @@ AUTOMATION_FIELDS = (
     "Failure state",
     "Last reviewed",
 )
+STORAGE_FIELDS = (
+    "Canonical residency",
+    "Access mode",
+    "Provider",
+    "Root locator",
+    "Workspace audience",
+    "Access state",
+    "Conflict signal",
+    "Recovery method",
+    "Scheduled-runtime access",
+    "Last verified",
+)
+STORAGE_ENUMS = {
+    "Canonical residency": {"local", "cloud"},
+    "Access mode": {"filesystem", "connector"},
+    "Access state": {
+        "reachable",
+        "read_only",
+        "authentication_required",
+        "unreachable",
+        "conflicted",
+    },
+}
 WIKI_LINK = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]+)?(?:\|[^\]]+)?\]\]")
 MARKDOWN_LINK = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
 AUTOMATION_SECTION = re.compile(
@@ -80,6 +110,30 @@ def frontmatter(text: str) -> dict[str, str]:
         key, value = line.split(":", 1)
         values[key.strip()] = value.strip().strip('"\'')
     return values
+
+
+def section_values(text: str, heading: str) -> dict[str, str]:
+    section = re.search(
+        rf"^##\s+{re.escape(heading)}\s*$\n(.*?)(?=^##\s+|\Z)",
+        text,
+        re.MULTILINE | re.DOTALL,
+    )
+    if not section:
+        return {}
+    values: dict[str, str] = {}
+    for line in section.group(1).splitlines():
+        match = re.match(r"^- ([^:]+):\s*(.*)$", line.strip())
+        if match:
+            values[match.group(1).strip()] = match.group(2).strip()
+    return values
+
+
+def configured(value: str | None) -> bool:
+    return bool(
+        value
+        and "|" not in value
+        and value.lower() not in {"unverified", "unknown", "tbd", "none"}
+    )
 
 
 def wiki_index(markdown: list[Path], target: Path) -> dict[str, list[Path]]:
@@ -117,8 +171,10 @@ def validate(target: Path) -> dict:
     target = target.expanduser().resolve()
     result = {
         "target": str(target),
+        "backend_scope": "filesystem",
         "valid": False,
         "contract_state": "partial",
+        "storage": {},
         "errors": [],
         "warnings": [],
         "stats": {},
@@ -138,10 +194,12 @@ def validate(target: Path) -> dict:
     if missing_groups:
         result["errors"].append({"missing_required_file_groups": missing_groups})
 
-    missing_v2 = [rel for rel in V2_FILES if not (target / rel).is_file()]
+    missing_contract = [rel for rel in CONTRACT_FILES if not (target / rel).is_file()]
     missing_indexes = [rel for rel in DOMAIN_INDEXES if not (target / rel).is_file()]
-    if missing_v2:
-        result["warnings"].append({"missing_v2_operating_files": missing_v2})
+    if missing_contract:
+        result["warnings"].append(
+            {"missing_current_operating_files": missing_contract}
+        )
     if missing_indexes:
         result["warnings"].append({"missing_domain_indexes": missing_indexes})
 
@@ -151,11 +209,43 @@ def validate(target: Path) -> dict:
             result["warnings"].append(f"{adapter} does not point to START-HERE.md.")
 
     manifest = target / "System/Workspace-Manifest.md"
+    manifest_schema = "missing"
+    storage_missing = list(STORAGE_FIELDS)
+    storage_invalid: dict[str, str] = {}
     if manifest.is_file():
-        metadata = frontmatter(manifest.read_text(encoding="utf-8"))
-        if metadata.get("schema_version") != "2":
+        manifest_text = manifest.read_text(encoding="utf-8")
+        metadata = frontmatter(manifest_text)
+        manifest_schema = metadata.get("schema_version", "missing")
+        storage = section_values(manifest_text, "Storage")
+        storage_missing = [
+            field for field in STORAGE_FIELDS if not configured(storage.get(field))
+        ]
+        storage_invalid = {
+            field: storage[field]
+            for field, allowed in STORAGE_ENUMS.items()
+            if configured(storage.get(field)) and storage[field].lower() not in allowed
+        }
+        result["storage"] = {
+            "schema_version": manifest_schema,
+            "fields": storage,
+            "missing_required_fields": storage_missing,
+            "invalid_enum_fields": storage_invalid,
+        }
+        if manifest_schema == CURRENT_SCHEMA_VERSION and storage_missing:
+            result["errors"].append(
+                {"workspace_storage_contract": {"missing": storage_missing}}
+            )
+        if manifest_schema == CURRENT_SCHEMA_VERSION and storage_invalid:
+            result["errors"].append(
+                {"workspace_storage_contract": {"invalid": storage_invalid}}
+            )
+        elif manifest_schema == "2":
             result["warnings"].append(
-                {"workspace_manifest_schema": metadata.get("schema_version", "missing")}
+                {"legacy_workspace_manifest_schema": manifest_schema}
+            )
+        elif manifest_schema != CURRENT_SCHEMA_VERSION:
+            result["errors"].append(
+                {"unsupported_workspace_manifest_schema": manifest_schema}
             )
 
     index = wiki_index(markdown, target)
@@ -219,11 +309,17 @@ def validate(target: Path) -> dict:
     if automation_issues:
         result["errors"].append({"enabled_automation_contracts": automation_issues})
 
-    v2_ready = not missing_v2 and not missing_indexes
+    current_ready = (
+        not missing_contract
+        and not missing_indexes
+        and manifest_schema == CURRENT_SCHEMA_VERSION
+        and not storage_missing
+        and not storage_invalid
+    )
     baseline_ready = not missing_groups
-    if baseline_ready and v2_ready:
+    if baseline_ready and current_ready:
         result["contract_state"] = "ready"
-    elif baseline_ready:
+    elif baseline_ready and manifest_schema != CURRENT_SCHEMA_VERSION:
         result["contract_state"] = "legacy_ready"
     else:
         result["contract_state"] = "partial"
@@ -235,7 +331,11 @@ def validate(target: Path) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--target", required=True, help="Chair workspace root")
+    parser.add_argument(
+        "--target",
+        required=True,
+        help="Filesystem Chair workspace root or materialized connector snapshot",
+    )
     parser.add_argument("--json", action="store_true", help="Emit JSON")
     args = parser.parse_args()
     result = validate(Path(args.target))

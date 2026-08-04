@@ -1,25 +1,28 @@
 # Vistage Chair Voice Task Ledger
 
-Read this file completely on Voice activation or resume, after context compaction, restart, interruption, and whenever workspace identity, task memory, notification state, or claims are uncertain. It is the authority for ledger location, schema, writing, recovery, and gardening. Read `NOTIFICATION_POLICY.md` for delivery semantics.
+Read this file completely on Voice activation or resume, after context compaction, restart, interruption, and whenever workspace identity, task memory, notification state, ledger access, or claims are uncertain. This file is the authority for ledger schema, state transitions, recovery, and gardening. Read `LEDGER_BACKENDS.md` for storage access and `NOTIFICATION_POLICY.md` for delivery semantics.
 
 ## Contents
 
 - Location and authority
-- Workspace resolution
+- Workspace and backend resolution
+- Authority and ownership
 - Canonical schema
 - Activation and recovery
 - Confirmed transitions
-- Atomic write protocol
+- Write protocol
 - Ledger gardening
 - Failure and recovery
 
 ## Location and authority
 
-The only writable ledger is:
+The only writable ledger is the logical file:
 
-`<verified Chair workspace>/System/Voice-Mode/TASKS.md`
+`System/Voice-Mode/TASKS.md`
 
-Never create a personal-vault, Obsidian, global, home-directory, skill-directory, or per-session ledger. A missing or stale synced workspace is not permission to create a competitor.
+inside the verified canonical Chair workspace.
+
+Never create a personal-vault, Obsidian, global, home-directory, skill-directory, per-session, downloaded, backup, or staging ledger. A stale synced workspace or inaccessible connector is not permission to create a competitor.
 
 Authority is divided deliberately:
 
@@ -28,38 +31,57 @@ Authority is divided deliberately:
 - canonical second-brain records: substantive Chair knowledge, decisions, commitments, and artifacts;
 - automation service: live watchdog schedule;
 - `System/Automation-Registry.md`: discoverability view, pointing to this ledger for watchdog runtime state;
+- `System/Workspace-Manifest.md`: canonical storage locator and access state;
 - Session Task Set and Session Notification State: in-context caches.
 
-The ledger is assistant-managed and `chair-private`. Store only minimum coordination summaries and canonical artifact links. Never store full emails, transcripts, member notes, credentials, or duplicated second-brain content.
+The ledger is assistant-managed and `chair-private`. Store only minimum coordination summaries and canonical artifact links. Never store full emails, transcripts, member notes, credentials, duplicated second-brain content, connector tokens, cookies, or provider secrets.
 
-## Workspace resolution
+## Workspace and backend resolution
 
-Resolve the root through the scoped project or explicit path, then verify `START-HERE.md` and the workspace manifest or declared legacy equivalents under `vistage-chair-chief-of-staff`.
+Resolve the workspace through the scoped project or explicit locator, then verify `START-HERE.md` and the workspace manifest or declared legacy equivalents under `vistage-chair-chief-of-staff`.
 
-Use `scripts/voice_ledger.py inspect --workspace <root>`. Normal dispatch requires a `ready` or `legacy_ready` Chief of Staff workspace and one Voice ledger identity. An absent or partial workspace may receive only safe bootstrap infrastructure before substantive work is routed. A `needs_repair` workspace fails closed.
+Normal dispatch requires:
 
-After first initialization, add a narrow manifest extension declaration containing the workspace ID and `System/Voice-Mode/TASKS.md`. Do not overwrite or restructure the manifest. If this link cannot be recorded safely, retain the verified ledger and disclose the discoverability gap.
+- one structural state: `ready` or `legacy_ready`;
+- storage access state: `reachable`;
+- one Voice ledger identity at `System/Voice-Mode/TASKS.md`;
+- one qualified ledger access mode under `LEDGER_BACKENDS.md`.
 
-On another computer, use the synced copy of the same Chair workspace and ledger identity. Stop writer transitions when sync freshness or ownership is ambiguous.
+For filesystem access, including a synchronized cloud folder, use `scripts/voice_ledger.py inspect --workspace <root>`. The script accepts only a resolved local filesystem root.
+
+For connector-native access, do not use the filesystem script against a downloaded copy. Use a connector ledger adapter only if it supports conditional update and passes `LEDGER_BACKENDS.md`; otherwise fail closed for dispatch, DND, and callback durability.
+
+After first initialization, add a narrow manifest extension declaration containing the workspace ID, logical ledger path, and access mode. Do not overwrite or restructure the manifest. If this link cannot be recorded safely, retain the verified ledger and disclose the discoverability gap.
+
+On another computer, use the same canonical workspace and ledger identity through its verified backend. Stop writer transitions when sync freshness, connector revision, root identity, or ownership is ambiguous.
 
 ## Authority and ownership
 
-Before each write, re-read and compare the current SHA-256 with the last verified hash. Preserve nonconflicting human edits. Stop when an edit damages schema or makes identity, task state, notification mode, or ownership ambiguous.
+Before each write, re-read the ledger and compare the current filesystem SHA-256 or connector revision evidence with the last verified state. Preserve nonconflicting human edits. Stop when an edit damages schema or makes identity, task state, notification mode, backend, or ownership ambiguous.
 
-`writer_source` owns Notification state, DND watchdog, Sources, Open tasks, Closed tasks, and Callback events. A routed visible task may add, update, or release only Reservations bearing its exact task identity, using the same atomic protocol. A competing live writer must be resolved by the Chair before duplicate-sensitive work continues.
+`writer_source` owns Notification state, DND watchdog, Sources, Open tasks, Closed tasks, and Callback events. A routed visible task may add, update, or release only Reservations bearing its exact task identity, using the same backend-qualified protocol. A competing live writer must be resolved by the Chair before duplicate-sensitive work continues.
 
 ## Canonical schema
 
-Initialize schema 1 with `scripts/voice_ledger.py init`. The generated ledger uses this structure:
+Initialize new ledgers with schema 2. Existing schema-1 ledgers remain valid for legacy filesystem workspaces; do not migrate them during ordinary operation unless the Chair authorizes a recovery or migration step.
+
+Schema 2 uses this structure:
 
 ```markdown
 ---
 type: vistage-chair-voice-task-ledger
-schema: 1
+schema: 2
 confidentiality: chair-private
 workspace_id: "stable-workspace-id"
-workspace_root_last_verified: "absolute local path"
+storage_residency: "local | cloud"
+access_mode: "filesystem | connector"
+storage_provider: "none or discovered provider key"
+account_context: "non-secret account or tenant label"
+workspace_locator: "absolute local path or stable provider root locator"
+workspace_root_last_verified: "absolute local path or none"
+workspace_locator_display: "human-visible location"
 ledger_relative_path: "System/Voice-Mode/TASKS.md"
+ledger_item_id: "none or stable provider item id"
 writer_source: "voice-thread-id"
 writer_host: "host-id-or-unknown"
 updated_at: "ISO-8601 timestamp with offset"
@@ -114,7 +136,7 @@ Each source heading uses its exact Voice thread ID and records host, active/inac
 
 ### Reservation records
 
-Use deterministic keys such as `voice:<workspace-id>:chair-brief:<scope>` or a provider-specific immutable ID. Record held state, owner source, owner task, minimal nonoverlap scope, acquisition time, and related task IDs. Never key from names, subjects, or approximate prose when an immutable ID exists.
+Use deterministic keys such as `voice:<workspace-id>:chair-brief:<scope>` or a provider-specific immutable ID. Record held state, owner source, owner task, minimum nonoverlap scope, acquisition time, and related task IDs. Never key from names, subjects, or approximate prose when an immutable ID exists.
 
 ### Task records
 
@@ -144,16 +166,17 @@ The queue is the set of Callback events whose delivery state is `queued`; never 
 
 ## Activation and recovery
 
-1. Resolve exactly one workspace and ledger path.
+1. Resolve exactly one workspace locator and ledger identity.
 2. Inspect and validate the existing ledger; initialize once when safely absent.
 3. Verify workspace ID against the ledger and manifest declaration when present.
-4. Refresh Session Notification State. Process an expired notification time under `NOTIFICATION_POLICY.md`.
-5. Merge ledger candidates with Session candidates and exhaustively paginated visible tasks; deduplicate and verify live state.
-6. Claim writer ownership only after excluding another live writer.
-7. Reconcile the workspace-specific watchdog with live mode.
-8. Record the ledger hash and verified state in Session context.
+4. Verify backend access, sync state or connector revision evidence, and scheduled-runtime eligibility.
+5. Refresh Session Notification State. Process an expired notification time under `NOTIFICATION_POLICY.md`.
+6. Merge ledger candidates with Session candidates and exhaustively paginated visible tasks; deduplicate and verify live state.
+7. Claim writer ownership only after excluding another live writer.
+8. Reconcile the workspace-specific watchdog with live mode.
+9. Record the ledger hash or connector revision evidence and verified state in Session context.
 
-Recovery is complete only when workspace identity, schema, mode, writer, task and Callback candidates, watchdog state, and Session caches agree or each gap is explicit.
+Recovery is complete only when workspace identity, schema, mode, backend, writer, task and Callback candidates, watchdog state, and Session caches agree or each gap is explicit.
 
 ## Confirmed transitions
 
@@ -172,20 +195,21 @@ Recovery is complete only when workspace identity, schema, mode, writer, task an
 - Move tasks to Closed only after live terminal confirmation.
 - Never silently delete a task, reservation history, or Callback event.
 
-## Atomic write protocol
+## Write protocol
 
-Use `scripts/voice_ledger.py` for initialization, validation, hashing, and replacement.
+Use the protocol in `LEDGER_BACKENDS.md` for the selected backend.
 
-For every transition:
+For filesystem transitions:
 
-1. Run `inspect` and retain the exact current hash.
+1. Run `scripts/voice_ledger.py inspect --workspace <root>` and retain the exact current hash.
 2. Re-read and validate the current ledger.
 3. Prepare one sibling candidate containing one logical transition.
-4. Run `replace --workspace <root> --candidate <path> --expected-sha256 <hash>`.
+4. Run `scripts/voice_ledger.py replace --workspace <root> --candidate <path> --expected-sha256 <hash>`.
 5. The script acquires an exclusive sibling lock, rechecks the hash, validates workspace and candidate identity, atomically replaces the ledger, removes the lock, and reports the new hash.
 6. Re-run `validate` or `inspect` and verify the exact transition once.
+7. For cloud residency reached through filesystem access, verify that the replacement produced no conflict file or unresolved upload state.
 
-Never hold the lock across task, provider, automation, or user interaction. If locking or atomic replacement is unavailable, stop before writing.
+Never hold the lock, a connector revision token, or a candidate file across task, provider, automation, or user interaction. If locking, conditional update, atomic replacement, or sync verification is unavailable, stop before writing.
 
 ## Ledger gardening
 
@@ -202,13 +226,16 @@ The Voice ledger is operational state inside the second brain, not a knowledge w
 
 - **Missing or ambiguous workspace:** stop ledger creation and ask for the intended Chair workspace.
 - **Missing manifest in legacy-ready workspace:** use verified `START-HERE.md` and declared equivalents; record the manifest gap rather than creating a competing root.
+- **Backend unqualified:** continue bounded read-only live help when useful, but do not dispatch duplicate-sensitive work, arm DND, or claim callback durability.
 - **Malformed ledger:** preserve it, make a recoverable diagnostic copy beside it, and stop normal writes.
 - **Missing notification state:** do not dispatch; fail quiet for routine callbacks while recovering.
 - **Watchdog unavailable:** keep durable mode, record the scheduler gap, and do not create speculative duplicates.
 - **Stale or duplicate watchdog:** preserve the ledger-linked/current-writer instance and pause extras.
 - **Locked ledger:** retry briefly; do not dispatch duplicate-sensitive work without a committed reservation.
 - **Sync conflict or second machine:** stop writer transitions until one authoritative current copy and writer exist.
-- **Remote action succeeded but ledger write failed:** retain confirmed Session evidence, retry from a fresh hash, disclose the durable gap, and do not repeat the remote action.
+- **Connector authentication or revision failure:** stop writes, preserve Session evidence, and request reconnection or reconciliation.
+- **Restored backup or duplicate ledger:** treat as split-brain until every open task, queued event, held reservation, writer, and watchdog identity is reconciled.
+- **Remote action succeeded but ledger write failed:** retain confirmed Session evidence, retry from a fresh hash or revision, disclose the durable gap, and do not repeat the remote action.
 - **Callback write failed:** retain the exact event in Session state, apply the Delivery Gate, and use the minimum exception only when silence risks losing the result or notification authority.
 
 Never claim that a Markdown ledger transactionally proves remote action, assistant delivery, or user-interface receipt.
