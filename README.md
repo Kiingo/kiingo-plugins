@@ -54,3 +54,7 @@ To add or modify a plugin:
 3. Include command files in a `commands/` directory
 4. Add a `README.md` with plugin overview
 5. Create a `.plugin` binary for distribution
+
+## Trademarks and Affiliation
+
+The Vistage Chair Toolkit is built and maintained independently by [Kiingo](https://kiingo.com). Kiingo is a Vistage sponsor, but this toolkit is not an official product of Vistage Worldwide, Inc. Vistage names and logos are trademarks of their owner. EO, YPO, and TEC are mentioned only to describe who the toolkit is for.
